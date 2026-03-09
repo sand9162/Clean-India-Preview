@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean India App - UI Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0F0A;
+    --bg-card: #111811;
+    --bg-elevated: #1A231A;
+    --surface: #162016;
+    --surface-light: #1E2E1E;
+    --primary: #1B5E20;
+    --primary-light: #2E7D32;
+    --primary-glow: #43A047;
+    --accent: #E65100;
+    --accent-light: #FF6D00;
+    --sky: #0277BD;
+    --text: #F1F8F1;
+    --text-sec: #9DBF9D;
+    --text-muted: #5A7A5A;
+    --text-accent: #76FF76;
+    --border: #1E3A1E;
+    --border-light: #2A4A2A;
+    --success: #00C853;
+    --warning: #FFD600;
+    --error: #FF1744;
+  }
+
+  body {
+    background: #050A05;
+    font-family: 'Noto Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(27,94,32,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 80%, rgba(230,81,0,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--text);
+    text-shadow: 0 0 40px rgba(67,160,71,0.4);
+  }
+
+  .page-header h1 span { color: var(--primary-glow); }
+
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Screen switcher */
+  .screen-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .screen-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .screen-btn:hover { border-color: var(--primary-glow); color: var(--text-sec); }
+  .screen-btn.active { background: var(--primary-light); border-color: var(--primary-glow); color: #fff; }
+
+  /* Phone frame */
+  .phone-wrapper {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .phone {
+    width: 375px;
+    height: 812px;
+    background: var(--bg);
+    border-radius: 44px;
+    border: 2px solid #1A2A1A;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px #0A150A,
+      0 40px 80px rgba(0,0,0,0.7),
+      0 0 60px rgba(27,94,32,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    flex-shrink: 0;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 28px;
+    background: #050A05;
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    display: none;
+    flex-direction: column;
+  }
+
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: flex; }
+
+  /* ── SPLASH SCREEN ── */
+  #splash {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .splash-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.06;
+  }
+
+  .splash-bg-circle.c1 { width: 350px; height: 350px; background: var(--primary); top: -100px; right: -80px; }
+  .splash-bg-circle.c2 { width: 280px; height: 280px; background: var(--accent); bottom: -60px; left: -60px; }
+
+  .splash-ring {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-glow);
+    animation: pulse-ring 2s ease-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .splash-logo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    margin-bottom: 28px;
+    position: relative;
+    animation: scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes scaleIn { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .splash-app-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: var(--text);
+    margin-bottom: 10px;
+    animation: fadeInUp 0.5s 0.3s both;
+  }
+
+  .splash-hindi {
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    animation: fadeInUp 0.5s 0.5s both;
+  }
+
+  .splash-tagline {
+    font-size: 12px;
+    color: var(--text-muted);
+    animation: fadeInUp 0.5s 0.6s both;
+  }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    background: var(--bg);
+    padding-bottom: 80px;
+  }
+
+  .status-bar {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 20px 8px;
+    font-size: 12px;
+    color: var(--text-sec);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px 12px;
+  }
+
+  .greeting { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 700; color: var(--text); }
+  .date-text { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .icon-btns { display: flex; gap: 8px; }
+
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer;
+  }
+
+  .stats-bar {
+    display: flex;
+    margin: 4px 16px 12px;
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .stat-emoji { font-size: 18px; }
+  .stat-value { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 9px; color: var(--text-muted); text-align: center; }
+  .stat-divider { width: 1px; background: var(--border); margin: 4px 0; }
+
+  .banner {
+    margin: 4px 16px 14px;
+    background: var(--primary);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--primary-light);
+    background: linear-gradient(135deg, #003300, #1B5E20);
+  }
+
+  .banner-badge { font-size: 9px; color: var(--primary-glow); font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 2px; }
+  .banner-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+  .banner-sub { font-size: 11px; color: var(--text-sec); }
+  .banner-flag { font-size: 44px; }
+
+  .section { padding: 0 16px; }
+  .section-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+
+  .tab-row { display: flex; gap: 8px; margin-bottom: 14px; }
+
+  .tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Noto Sans', sans-serif;
+  }
+
+  .tab.active {
+    background: var(--primary-light);
+    border-color: var(--primary-glow);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .event-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .event-card:hover { border-color: var(--primary-glow); }
+
+  .event-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+  .cat-badge {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  .status-badge { display: flex; align-items: center; gap: 4px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 3px; }
+  .status-txt { font-size: 10px; font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 1px; }
+
+  .event-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+
+  .event-meta { display: flex; flex-direction: column; gap: 4px; }
+  .meta-row { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+
+  .funding-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .funding-track { flex: 1; height: 4px; background: var(--bg-elevated); border-radius: 2px; overflow: hidden; }
+  .funding-fill { height: 100%; background: var(--primary-glow); border-radius: 2px; }
+  .funding-amt { font-size: 10px; color: var(--primary-glow); font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+
+  /* ── MAP SCREEN ── */
+  #map { background: #071A07; position: relative; }
+
+  .map-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #071A07 0%, #0A1F0A 100%);
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(27,94,32,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27,94,32,0.15) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  /* fake roads */
+  .road {
+    position: absolute;
+    background: rgba(30,58,30,0.8);
+  }
+
+  .map-radius {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(67,160,71,0.35);
+    background: rgba(43,200,43,0.04);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .user-dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sky);
+    border: 2px solid #fff;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 6px rgba(2,119,189,0.2);
+  }
+
+  .map-marker {
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--primary-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 0 12px rgba(67,160,71,0.4);
+  }
+
+  .map-marker:hover { transform: scale(1.2); }
+  .map-marker.accent { border-color: var(--accent); box-shadow: 0 0 12px rgba(230,81,0,0.4); }
+
+  .map-top-bar {
+    position: absolute;
+    top: 56px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(26,35,26,0.92);
+    border-radius: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+
+  .map-title { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+
+  .toggle-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    font-size: 11px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+
+  .count-badge {
+    position: absolute;
+    top: 110px;
+    left: 12px;
+    background: rgba(26,35,26,0.92);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--primary-glow);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    z-index: 10;
+  }
+
+  .map-event-card {
+    position: absolute;
+    bottom: 90px;
+    left: 12px;
+    right: 12px;
+    background: var(--bg-elevated);
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid var(--border-light);
+    z-index: 10;
+  }
+
+  .map-event-title { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); margin: 6px 0 10px; }
+
+  .map-event-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .map-meta-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); }
+
+  .view-btn {
+    background: var(--primary-light);
+    border-radius: 999px;
+    padding: 10px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── CREATE EVENT SCREEN ── */
+  #create { background: var(--bg); padding-bottom: 40px; }
+
+  .screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 52px 16px 16px;
+  }
+
+  .screen-header-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 14px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; color: var(--text-muted);
+  }
+  .step-circle.active { border-color: var(--primary-glow); background: var(--primary-light); color: #fff; }
+  .step-circle.done { border-color: var(--success); background: var(--success); color: #fff; }
+  .step-label { font-size: 10px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 0.5px; }
+  .step-label.active { color: var(--primary-glow); }
+
+  .form { padding: 0 16px; display: flex; flex-direction: column; gap: 18px; }
+  .field-label { font-size: 10px; color: var(--text-sec); font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .input {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+    color: var(--text); font-size: 14px;
+    width: 100%;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 12px; color: var(--text-muted);
+  }
+  .chip.active { background: var(--primary-light); border-color: var(--primary-glow); color: #fff; }
+
+  .next-btn {
+    background: var(--primary-light);
+    border-radius: 999px; padding: 14px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: #fff;
+    letter-spacing: 0.5px; cursor: pointer; margin-top: 4px;
+  }
+
+  /* ── EVENT DETAIL SCREEN ── */
+  #detail { background: var(--bg); padding-bottom: 90px; }
+
+  .detail-map {
+    height: 200px;
+    background: linear-gradient(180deg, #071A07, #0A1F0A);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .detail-map-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(27,94,32,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(27,94,32,0.2) 1px, transparent 1px);
+    background-size: 25px 25px;
+  }
+
+  .detail-map-marker {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--primary-glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 20px rgba(67,160,71,0.5);
+  }
+
+  .back-btn-abs {
+    position: absolute;
+    top: 48px; left: 16px;
+    width: 38px; height: 38px;
+    border-radius: 19px;
+    background: rgba(26,35,26,0.85);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+  }
+
+  .detail-content { padding: 14px 16px; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: #002200; margin-bottom: 10px;
+  }
+
+  .detail-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 24px; font-weight: 700; color: var(--text);
+    line-height: 1.2; margin-bottom: 14px;
+  }
+
+  .organizer-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  }
+
+  .org-avatar {
+    width: 38px; height: 38px; border-radius: 19px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .org-name { font-size: 14px; color: var(--text); font-weight: 600; }
+  .org-label { font-size: 11px; color: var(--text-muted); }
+
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 16px;
+  }
+
+  .meta-card {
+    background: var(--surface); border-radius: 12px;
+    padding: 11px; border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .meta-card-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .meta-card-value { font-size: 13px; color: var(--text); font-weight: 700; }
+  .meta-card-icon { font-size: 16px; margin-bottom: 2px; }
+
+  .funding-card {
+    background: var(--surface); border-radius: 14px;
+    padding: 14px; border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .funding-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .funding-raised { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--primary-glow); }
+  .funding-track2 { height: 8px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .funding-fill2 { height: 100%; background: var(--primary-glow); border-radius: 4px; }
+  .funding-foot { display: flex; justify-content: space-between; }
+  .funding-pct { font-size: 12px; color: var(--primary-glow); font-weight: 700; }
+  .funding-remain { font-size: 11px; color: var(--text-muted); }
+
+  .donate-btn {
+    background: var(--accent);
+    border-radius: 999px; padding: 11px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
+    color: #fff; margin-top: 12px; cursor: pointer;
+  }
+
+  .bottom-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 14px 16px;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+  }
+
+  .volunteer-btn {
+    background: var(--primary-light);
+    border-radius: 999px; padding: 15px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700;
+    color: #fff; letter-spacing: 0.5px; cursor: pointer;
+  }
+
+  /* ── PROFILE SCREEN ── */
+  #profile { background: var(--bg); padding-bottom: 80px; }
+
+  .profile-header {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 56px 16px 24px;
+  }
+
+  .avatar-wrap {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--primary-glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin-bottom: 14px;
+    box-shadow: 0 0 20px rgba(67,160,71,0.3);
+  }
+
+  .profile-name { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .profile-loc { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+  .impact-card {
+    margin: 0 16px 16px;
+    background: linear-gradient(135deg, #003300, #1B5E20);
+    border-radius: 16px; padding: 14px;
+    border: 1px solid var(--primary-light);
+  }
+
+  .impact-title { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .impact-sub { font-size: 12px; color: var(--text-sec); margin-bottom: 10px; }
+  .impact-bar { height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden; }
+  .impact-fill { height: 100%; background: var(--text-accent); border-radius: 3px; }
+  .impact-goal { font-size: 10px; color: var(--text-muted); margin-top: 5px; }
+
+  .badge-section { padding: 0 16px; margin-bottom: 20px; }
+  .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .badge-card {
+    background: var(--surface);
+    border: 1px solid var(--primary-light);
+    border-radius: 12px; padding: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+
+  .badge-card.locked { border-color: var(--border); opacity: 0.45; }
+  .badge-emoji { font-size: 26px; }
+  .badge-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: var(--text); text-align: center; }
+  .badge-desc { font-size: 9px; color: var(--text-muted); text-align: center; }
+
+  .menu-list { margin: 0 16px; background: var(--surface); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px; color: var(--text); cursor: pointer;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-item-icon { font-size: 18px; }
+  .menu-item-chevron { margin-left: auto; color: var(--text-muted); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70px;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 6px;
+    z-index: 50;
+  }
+
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; }
+  .nav-icon { font-size: 22px; }
+  .nav-label { font-size: 10px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+  .nav-item.active .nav-label { color: var(--primary-glow); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 4px rgba(67,160,71,0.8)); }
+
+  .nav-create {
+    width: 48px; height: 48px; border-radius: 24px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 16px rgba(230,81,0,0.6);
+    margin-bottom: 18px;
+    cursor: pointer;
+  }
+
+  /* ── LEADERBOARD ── */
+  #leaderboard { background: var(--bg); padding-bottom: 80px; }
+
+  .lb-header { padding: 52px 16px 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .lb-title { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: 1px; }
+  .lb-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  .lb-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  .lb-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border-radius: 12px;
+    padding: 12px 14px; border: 1px solid var(--border);
+  }
+
+  .lb-row.top { border-color: rgba(255,214,0,0.4); }
+  .lb-row.me { background: var(--primary); border-color: var(--primary-glow); }
+
+  .lb-rank { font-size: 20px; width: 32px; text-align: center; }
+  .lb-rank-num { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-muted); }
+  .lb-avatar { width: 38px; height: 38px; border-radius: 19px; background: var(--bg-elevated); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .lb-city { font-size: 11px; color: var(--text-muted); }
+  .lb-score { text-align: right; }
+  .lb-score-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .lb-score-val.gold { color: var(--warning); }
+  .lb-score-unit { font-size: 10px; color: var(--text-muted); }
+
+  /* Description panel */
+  .desc-panel {
+    width: 300px;
+    flex-shrink: 0;
+  }
+
+  .desc-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .desc-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .feature-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px;
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .feature-emoji { font-size: 22px; flex-shrink: 0; }
+  .feature-name { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .feature-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .scrollable { overflow-y: auto; flex: 1; scrollbar-width: none; }
+  .scrollable::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🌿 <span>CLEAN</span> INDIA</h1>
+  <p>App UI Preview · React Native</p>
+</div>
+
+<div class="screen-nav">
+  <button class="screen-btn active" onclick="switchScreen('splash', this)">💫 Splash</button>
+  <button class="screen-btn" onclick="switchScreen('home', this)">🏠 Home</button>
+  <button class="screen-btn" onclick="switchScreen('map', this)">🗺️ Map</button>
+  <button class="screen-btn" onclick="switchScreen('create', this)">➕ Create Drive</button>
+  <button class="screen-btn" onclick="switchScreen('detail', this)">📋 Event Detail</button>
+  <button class="screen-btn" onclick="switchScreen('leaderboard', this)">🏆 Leaderboard</button>
+  <button class="screen-btn" onclick="switchScreen('profile', this)">👤 Profile</button>
+</div>
+
+<div class="phone-wrapper">
+
+  <!-- PHONE -->
+  <div class="phone">
+    <div class="phone-notch"></div>
+
+    <!-- SPLASH -->
+    <div class="screen active" id="splash">
+      <div class="splash-bg-circle c1"></div>
+      <div class="splash-bg-circle c2"></div>
+      <div class="splash-ring"></div>
+      <div class="splash-logo">🇮🇳</div>
+      <div class="splash-app-name">CLEAN INDIA</div>
+      <div class="splash-hindi">स्वच्छ भारत - हमारा संकल्प</div>
+      <div class="splash-tagline">We won't wait. We'll clean it ourselves.</div>
+    </div>
+
+    <!-- HOME -->
+    <div class="screen" id="home">
+      <div class="status-bar"><span>9:41</span><span>▐▐▐ 🔋</span></div>
+      <div class="top-bar">
+        <div>
+          <div class="greeting">Good Morning, Rahul 👋</div>
+          <div class="date-text">Friday, March 6</div>
+        </div>
+        <div class="icon-btns">
+          <div class="icon-btn">🔔</div>
+          <div class="icon-btn">📅</div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-item"><div class="stat-emoji">🧹</div><div class="stat-value">7</div><div class="stat-label">Drives Joined</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-emoji">♻️</div><div class="stat-value">42kg</div><div class="stat-label">Waste Removed</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-emoji">🏅</div><div class="stat-value">3</div><div class="stat-label">Badges Earned</div></div>
+      </div>
+
+      <div class="banner">
+        <div>
+          <div class="banner-badge">🎯 YOUR MISSION</div>
+          <div class="banner-title">स्वच्छ भारत</div>
+          <div class="banner-sub">One drive at a time</div>
+        </div>
+        <div class="banner-flag">🇮🇳</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Cleaning Drives</div>
+        <div class="tab-row">
+          <div class="tab active">📍 Near Me</div>
+          <div class="tab">🌏 All India</div>
+        </div>
+
+        <div class="event-card">
+          <div class="event-card-top">
+            <div class="cat-badge">🏖️ beach</div>
+            <div class="status-badge">
+              <div class="status-dot" style="background:#43A047"></div>
+              <div class="status-txt" style="color:#43A047">UPCOMING</div>
+            </div>
+          </div>
+          <div class="event-title">Juhu Beach Cleanup Drive 2025</div>
+          <div class="event-meta">
+            <div class="meta-row">📍 Mumbai, Maharashtra &nbsp;·&nbsp; 1.2 km away</div>
+            <div class="meta-row">📅 Mar 12 at 07:00 AM &nbsp;·&nbsp; 👥 34 volunteers</div>
+          </div>
+          <div class="funding-bar">
+            <div class="funding-track"><div class="funding-fill" style="width:68%"></div></div>
+            <div class="funding-amt">₹1360/₹2000</div>
+          </div>
+        </div>
+
+        <div class="event-card">
+          <div class="event-card-top">
+            <div class="cat-badge">🌳 park</div>
+            <div class="status-badge">
+              <div class="status-dot" style="background:#FF6D00"></div>
+              <div class="status-txt" style="color:#FF6D00">ONGOING</div>
+            </div>
+          </div>
+          <div class="event-title">Sanjay Gandhi National Park Clean Drive</div>
+          <div class="event-meta">
+            <div class="meta-row">📍 Mumbai, Maharashtra &nbsp;·&nbsp; 3.7 km away</div>
+            <div class="meta-row">📅 Mar 6 at 08:00 AM &nbsp;·&nbsp; 👥 21 volunteers</div>
+          </div>
+          <div class="funding-bar">
+            <div class="funding-track"><div class="funding-fill" style="width:100%"></div></div>
+            <div class="funding-amt">₹1000/₹1000 ✓</div>
+          </div>
+        </div>
+
+        <div class="event-card">
+          <div class="event-card-top">
+            <div class="cat-badge">🏘️ colony</div>
+            <div class="status-badge">
+              <div class="status-dot" style="background:#43A047"></div>
+              <div class="status-txt" style="color:#43A047">UPCOMING</div>
+            </div>
+          </div>
+          <div class="event-title">Dharavi Colony Weekend Cleanup</div>
+          <div class="event-meta">
+            <div class="meta-row">📍 Mumbai, Maharashtra &nbsp;·&nbsp; 4.8 km away</div>
+            <div class="meta-row">📅 Mar 15 at 06:30 AM &nbsp;·&nbsp; 👥 8 volunteers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item"><div class="nav-icon">🏆</div><div class="nav-label">Leaders</div></div>
+        <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="screen" id="map" style="position:relative;overflow:hidden;">
+      <div class="map-bg"></div>
+      <div class="map-grid"></div>
+      <!-- fake roads -->
+      <div class="road" style="width:100%;height:3px;top:35%;opacity:0.6"></div>
+      <div class="road" style="width:3px;height:100%;left:40%;opacity:0.6"></div>
+      <div class="road" style="width:100%;height:2px;top:60%;opacity:0.4"></div>
+      <div class="road" style="width:2px;height:100%;left:65%;opacity:0.4"></div>
+      <div class="road" style="width:100%;height:1px;top:75%;opacity:0.2;transform:rotate(-3deg)"></div>
+
+      <div class="map-radius"></div>
+      <div class="user-dot"></div>
+
+      <div class="map-marker" style="top:42%;left:55%">🧹</div>
+      <div class="map-marker" style="top:38%;left:32%">🧹</div>
+      <div class="map-marker accent" style="top:58%;left:60%">🧹</div>
+      <div class="map-marker" style="top:48%;left:44%">🧹</div>
+
+      <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:10;background:transparent;color:white">
+        <span>9:41</span><span>▐▐▐ 🔋</span>
+      </div>
+
+      <div class="map-top-bar">
+        <div class="map-title">🗺️ Live Map</div>
+        <div class="toggle-pill">📍 5km Radius</div>
+      </div>
+
+      <div class="count-badge">4 Drives</div>
+
+      <div class="map-event-card">
+        <div class="status-badge">
+          <div class="status-dot" style="background:#43A047"></div>
+          <div class="status-txt" style="color:#43A047">UPCOMING</div>
+        </div>
+        <div class="map-event-title">Juhu Beach Cleanup Drive 2025</div>
+        <div class="map-event-meta">
+          <div class="map-meta-item">📅 Mar 12</div>
+          <div class="map-meta-item">👥 34 vols</div>
+          <div class="map-meta-item">💰 ₹1360</div>
+        </div>
+        <div class="view-btn">View Details →</div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item active"><div class="nav-icon" style="filter:drop-shadow(0 0 4px rgba(67,160,71,0.8))">🗺️</div><div class="nav-label" style="color:#43A047">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item"><div class="nav-icon">🏆</div><div class="nav-label">Leaders</div></div>
+        <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+      </div>
+    </div>
+
+    <!-- CREATE EVENT -->
+    <div class="screen" id="create">
+      <div class="screen-header">
+        <div>←</div>
+        <div class="screen-header-title">Organize a Drive</div>
+        <div style="width:20px"></div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-circle done">✓</div><div class="step-label">Details</div></div>
+        <div class="step"><div class="step-circle active">2</div><div class="step-label active">Location</div></div>
+        <div class="step"><div class="step-circle">3</div><div class="step-label">Funding</div></div>
+      </div>
+
+      <div class="form scrollable" style="overflow-y:auto;padding-bottom:40px;">
+        <div>
+          <div class="field-label">Drive Title</div>
+          <div class="input" style="color:#9DBF9D">Juhu Beach Cleanup Drive 2025</div>
+        </div>
+        <div>
+          <div class="field-label">Category</div>
+          <div class="chips">
+            <div class="chip">🌳 Park</div>
+            <div class="chip active">🏖️ Beach</div>
+            <div class="chip">🛣️ Road</div>
+            <div class="chip">🌊 River</div>
+            <div class="chip">🏘️ Colony</div>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Pin the Location</div>
+          <div style="height:160px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#071A07;position:relative;">
+            <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(27,94,32,0.2) 1px,transparent 1px),linear-gradient(90deg,rgba(27,94,32,0.2) 1px,transparent 1px);background-size:20px 20px"></div>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#1A231A;border:2px solid #43A047;display:flex;align-items:center;justify-content:center;font-size:20px;">🧹</div>
+            <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#5A7A5A;background:rgba(10,15,10,0.8);padding:3px 10px;border-radius:999px;">Tap to move pin</div>
+          </div>
+          <div style="text-align:center;font-size:11px;color:#5A7A5A;margin-top:6px;">📍 19.09790, 72.82657</div>
+        </div>
+        <div>
+          <div class="field-label">Address / Landmark</div>
+          <div class="input" style="color:#9DBF9D">Near Gate 3, Juhu Beach, Mumbai</div>
+        </div>
+        <div style="display:flex;gap:10px;padding-bottom:20px;">
+          <div style="flex:1;padding:13px;border-radius:999px;border:1px solid var(--border);text-align:center;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;color:#5A7A5A;">← Back</div>
+          <div class="next-btn" style="flex:2;">Next: Set Funding →</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item"><div class="nav-icon">🏆</div><div class="nav-label">Leaders</div></div>
+        <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+      </div>
+    </div>
+
+    <!-- EVENT DETAIL -->
+    <div class="screen" id="detail" style="position:relative;">
+      <div class="scrollable" style="padding-bottom:90px;">
+        <div class="detail-map">
+          <div class="detail-map-grid"></div>
+          <div class="detail-map-marker">🧹</div>
+          <div class="back-btn-abs">←</div>
+        </div>
+        <div class="detail-content">
+          <div class="status-pill">
+            <div class="status-dot" style="background:#43A047"></div>
+            <div class="status-txt" style="color:#43A047">UPCOMING</div>
+          </div>
+          <div class="detail-title">Juhu Beach Cleanup Drive 2025</div>
+          <div class="organizer-row">
+            <div class="org-avatar">👤</div>
+            <div><div class="org-label">Organized by</div><div class="org-name">Priya Sharma</div></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-card"><div class="meta-card-icon">📅</div><div class="meta-card-label">Date</div><div class="meta-card-value">12 Mar 2025</div></div>
+            <div class="meta-card"><div class="meta-card-icon">⏰</div><div class="meta-card-label">Time</div><div class="meta-card-value">07:00 AM</div></div>
+            <div class="meta-card"><div class="meta-card-icon">📍</div><div class="meta-card-label">City</div><div class="meta-card-value">Mumbai, MH</div></div>
+            <div class="meta-card"><div class="meta-card-icon">👥</div><div class="meta-card-label">Volunteers</div><div class="meta-card-value">34 / 100</div></div>
+          </div>
+          <div class="funding-card">
+            <div class="funding-head">
+              <div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--text);">💰 Funding Progress</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Goal: ₹2,000</div>
+              </div>
+              <div class="funding-raised">₹1,360</div>
+            </div>
+            <div class="funding-track2"><div class="funding-fill2" style="width:68%"></div></div>
+            <div class="funding-foot">
+              <div class="funding-pct">68% funded</div>
+              <div class="funding-remain">₹640 remaining</div>
+            </div>
+            <div class="donate-btn">💝 Donate for Supplies</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <div class="volunteer-btn">🙋 I Want to Volunteer!</div>
+      </div>
+      <div class="bottom-nav" style="bottom:0">
+        <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item"><div class="nav-icon">🏆</div><div class="nav-label">Leaders</div></div>
+        <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="screen" id="leaderboard">
+      <div class="lb-header">
+        <div class="lb-title">🏆 Leaderboard</div>
+        <div class="lb-sub">Warriors ranked by waste collected</div>
+      </div>
+      <div class="lb-list scrollable">
+        <div class="lb-row top">
+          <div class="lb-rank">🥇</div>
+          <div class="lb-avatar">👤</div>
+          <div class="lb-info"><div class="lb-name">Ananya Krishnan</div><div class="lb-city">Chennai, TN</div></div>
+          <div class="lb-score"><div class="lb-score-val gold">312</div><div class="lb-score-unit">kg</div></div>
+        </div>
+        <div class="lb-row top">
+          <div class="lb-rank">🥈</div>
+          <div class="lb-avatar">👤</div>
+          <div class="lb-info"><div class="lb-name">Rohan Mehta</div><div class="lb-city">Delhi, DL</div></div>
+          <div class="lb-score"><div class="lb-score-val gold">278</div><div class="lb-score-unit">kg</div></div>
+        </div>
+        <div class="lb-row top">
+          <div class="lb-rank">🥉</div>
+          <div class="lb-avatar">👤</div>
+          <div class="lb-info"><div class="lb-name">Simran Kaur</div><div class="lb-city">Amritsar, PB</div></div>
+          <div class="lb-score"><div class="lb-score-val gold">241</div><div class="lb-score-unit">kg</div></div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank"><span class="lb-rank-num">#4</span></div>
+          <div class="lb-avatar">👤</div>
+          <div class="lb-info"><div class="lb-name">Dev Patel</div><div class="lb-city">Ahmedabad, GJ</div></div>
+          <div class="lb-score"><div class="lb-score-val">189</div><div class="lb-score-unit">kg</div></div>
+        </div>
+        <div class="lb-row me">
+          <div class="lb-rank"><span class="lb-rank-num" style="color:#76FF76">#7</span></div>
+          <div class="lb-avatar" style="border-color:#43A047">👤</div>
+          <div class="lb-info"><div class="lb-name" style="color:#76FF76">Rahul Sharma (You)</div><div class="lb-city">Mumbai, MH</div></div>
+          <div class="lb-score"><div class="lb-score-val" style="color:#43A047">42</div><div class="lb-score-unit">kg</div></div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank"><span class="lb-rank-num">#8</span></div>
+          <div class="lb-avatar">👤</div>
+          <div class="lb-info"><div class="lb-name">Meera Iyer</div><div class="lb-city">Bengaluru, KA</div></div>
+          <div class="lb-score"><div class="lb-score-val">38</div><div class="lb-score-unit">kg</div></div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item active"><div class="nav-icon" style="filter:drop-shadow(0 0 4px rgba(67,160,71,0.8))">🏆</div><div class="nav-label" style="color:#43A047">Leaders</div></div>
+        <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="profile">
+      <div class="scrollable" style="padding-bottom:80px;">
+        <div class="profile-header">
+          <div class="avatar-wrap">👤</div>
+          <div class="profile-name">Rahul Sharma</div>
+          <div class="profile-loc">📍 Mumbai, Maharashtra</div>
+        </div>
+
+        <div class="stats-bar" style="margin:0 16px 14px;">
+          <div class="stat-item"><div class="stat-emoji">🧹</div><div class="stat-value">7</div><div class="stat-label">Drives</div></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><div class="stat-emoji">♻️</div><div class="stat-value">42kg</div><div class="stat-label">Cleaned</div></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><div class="stat-emoji">🏆</div><div class="stat-value">3</div><div class="stat-label">Badges</div></div>
+        </div>
+
+        <div class="impact-card">
+          <div class="impact-title">🇮🇳 Your Impact on India</div>
+          <div class="impact-sub">You've helped clean 42 kg of waste from India's streets</div>
+          <div class="impact-bar"><div class="impact-fill" style="width:8.4%"></div></div>
+          <div class="impact-goal">Next goal: 500 kg cleaned 🎯</div>
+        </div>
+
+        <div class="badge-section">
+          <div class="section-title" style="margin-bottom:12px;">Badges Earned</div>
+          <div class="badge-grid">
+            <div class="badge-card"><div class="badge-emoji">🌱</div><div class="badge-label">First Drive</div><div class="badge-desc">Attended your first cleanup</div></div>
+            <div class="badge-card"><div class="badge-emoji">🎯</div><div class="badge-label">Organizer</div><div class="badge-desc">Organized a drive</div></div>
+            <div class="badge-card"><div class="badge-emoji">💝</div><div class="badge-label">Donor</div><div class="badge-desc">Donated for supplies</div></div>
+            <div class="badge-card locked"><div class="badge-emoji">⚔️</div><div class="badge-label">Warrior</div><div class="badge-desc">5+ drives attended</div></div>
+            <div class="badge-card locked"><div class="badge-emoji">👑</div><div class="badge-label">Legend</div><div class="badge-desc">10+ drives</div></div>
+            <div class="badge-card locked"><div class="badge-emoji">🦁</div><div class="badge-label">Squad Leader</div><div class="badge-desc">50+ volunteers led</div></div>
+          </div>
+        </div>
+
+        <div class="menu-list" style="margin-bottom:16px;">
+          <div class="menu-item"><div class="menu-item-icon">📅</div>My Events<div class="menu-item-chevron">›</div></div>
+          <div class="menu-item"><div class="menu-item-icon">🔔</div>Notifications<div class="menu-item-chevron">›</div></div>
+          <div class="menu-item"><div class="menu-item-icon">📤</div>Share App<div class="menu-item-chevron">›</div></div>
+          <div class="menu-item" style="color:#FF1744;border-bottom:none"><div class="menu-item-icon">🚪</div>Logout</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+        <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Map</div></div>
+        <div class="nav-create">➕</div>
+        <div class="nav-item"><div class="nav-icon">🏆</div><div class="nav-label">Leaders</div></div>
+        <div class="nav-item active"><div class="nav-icon" style="filter:drop-shadow(0 0 4px rgba(67,160,71,0.8))">👤</div><div class="nav-label" style="color:#43A047">Profile</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description panel -->
+  <div class="desc-panel">
+    <div class="desc-title">Clean India App</div>
+    <div class="desc-subtitle">A Gen Z community movement — organize local cleanup drives, collect funding, volunteer with neighbours, and track your impact on the nation.</div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-emoji">📍</div>
+        <div><div class="feature-name">5km Radar</div><div class="feature-desc">See all drives within 5km on a live dark map with your location in the center</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-emoji">💰</div>
+        <div><div class="feature-name">Razorpay Funding</div><div class="feature-desc">Collect donations for gloves, bags & supplies via UPI, cards and netbanking</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-emoji">🔔</div>
+        <div><div class="feature-name">Smart Notifications</div><div class="feature-desc">Firebase push alerts when a new drive is created near you automatically</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-emoji">🏆</div>
+        <div><div class="feature-name">Leaderboard + Badges</div><div class="feature-desc">Rank up by kg of waste collected. Earn 6 milestone badges</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchScreen(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
